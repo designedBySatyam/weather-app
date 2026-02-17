@@ -79,6 +79,7 @@ const dom = {
   windBig:      $("wind-speed-big"),
   windDirLabel: $("wind-dir-label"),
   windDesc:     $("wind-desc"),
+  beaufortBar:  $("beaufort-bar-marker"),
   sunrise:      $("sunrise-val"),
   sunset:       $("sunset-val"),
   uvVal:        $("uv-val"),
@@ -375,73 +376,81 @@ function drawCompass(speedKmh, dirDeg) {
   const canvas = $("compass-canvas");
   if (!canvas) return;
   const dpr = window.devicePixelRatio||1;
-  const SIZE = 130;
+  // Read the CSS-rendered size (handles mobile 140px vs desktop 130px)
+  const rect = canvas.getBoundingClientRect();
+  const SIZE = rect.width || 130;
   canvas.width = SIZE*dpr; canvas.height = SIZE*dpr;
   const ctx = canvas.getContext("2d");
   ctx.scale(dpr, dpr);
-  const cx=SIZE/2, cy=SIZE/2, R=SIZE/2-4;
+  const cx=SIZE/2, cy=SIZE/2, R=SIZE/2-5;
   const isLight = document.body.classList.contains("light-theme");
   const ringColor = isLight ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.07)";
-  const tickColor = isLight ? "rgba(0,0,0,0.25)" : "rgba(255,255,255,0.2)";
+  const tickColor = isLight ? "rgba(0,0,0,0.2)"  : "rgba(255,255,255,0.18)";
   const cardinalColor = isLight ? "rgba(0,0,0,0.5)" : "rgba(255,255,255,0.5)";
 
   // Outer ring
   ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
   ctx.strokeStyle=ringColor; ctx.lineWidth=1.5; ctx.stroke();
 
+  // Inner ring (subtle)
+  ctx.beginPath(); ctx.arc(cx,cy,R*0.65,0,Math.PI*2);
+  ctx.strokeStyle=isLight?"rgba(0,0,0,0.04)":"rgba(255,255,255,0.04)"; ctx.lineWidth=1; ctx.stroke();
+
   // Tick marks
   for (let i=0;i<36;i++) {
     const a=(i*10-90)*Math.PI/180;
-    const isCard=(i%9===0), len=isCard?8:4, r1=R-(isCard?0:2);
+    const isCard=(i%9===0), len=isCard?9:5, r1=R-(isCard?0:2);
     ctx.beginPath();
     ctx.moveTo(cx+r1*Math.cos(a), cy+r1*Math.sin(a));
     ctx.lineTo(cx+(r1-len)*Math.cos(a), cy+(r1-len)*Math.sin(a));
-    ctx.strokeStyle=isCard?cardinalColor:tickColor; ctx.lineWidth=isCard?1.5:1; ctx.stroke();
+    ctx.strokeStyle=isCard?cardinalColor:tickColor; ctx.lineWidth=isCard?1.5:0.8; ctx.stroke();
   }
 
-  // Cardinal labels
-  const cards=["N","E","S","W"];
-  ctx.font=`bold 9px 'JetBrains Mono', monospace`;
+  // Cardinal labels — scale font with SIZE
+  const fontSize = Math.round(SIZE*0.075);
+  ctx.font=`bold ${fontSize}px 'JetBrains Mono', monospace`;
   ctx.textAlign="center"; ctx.textBaseline="middle";
-  cards.forEach((c,i)=>{
-    const a=(i*90-90)*Math.PI/180;
-    const r2=R-18;
+  ["N","E","S","W"].forEach((c,i)=>{
+    const a=(i*90-90)*Math.PI/180, r2=R-fontSize-6;
     ctx.fillStyle=c==="N"?"#f2a83b":cardinalColor;
     ctx.fillText(c, cx+r2*Math.cos(a), cy+r2*Math.sin(a));
   });
 
-  // Direction arrow
+  // Arrow
   const arrowAngle=(dirDeg-90)*Math.PI/180;
-  const arrowLen=R-28;
+  const arrowLen=R*0.58;
 
-  // Arrow tail (opposite direction)
+  // Tail
   ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx - arrowLen*0.5*Math.cos(arrowAngle), cy - arrowLen*0.5*Math.sin(arrowAngle));
-  ctx.strokeStyle="rgba(91,143,212,0.4)"; ctx.lineWidth=2; ctx.lineCap="round"; ctx.stroke();
+  ctx.moveTo(cx,cy);
+  ctx.lineTo(cx-arrowLen*0.45*Math.cos(arrowAngle), cy-arrowLen*0.45*Math.sin(arrowAngle));
+  ctx.strokeStyle="rgba(91,143,212,0.35)"; ctx.lineWidth=2.5; ctx.lineCap="round"; ctx.stroke();
 
-  // Arrow head
+  // Head
   ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + arrowLen*Math.cos(arrowAngle), cy + arrowLen*Math.sin(arrowAngle));
-  const grd = ctx.createLinearGradient(cx, cy, cx+arrowLen*Math.cos(arrowAngle), cy+arrowLen*Math.sin(arrowAngle));
-  grd.addColorStop(0, "rgba(242,168,59,0.4)");
-  grd.addColorStop(1, "#f2a83b");
+  ctx.moveTo(cx,cy);
+  ctx.lineTo(cx+arrowLen*Math.cos(arrowAngle), cy+arrowLen*Math.sin(arrowAngle));
+  const grd=ctx.createLinearGradient(cx,cy,cx+arrowLen*Math.cos(arrowAngle),cy+arrowLen*Math.sin(arrowAngle));
+  grd.addColorStop(0,"rgba(242,168,59,0.3)"); grd.addColorStop(1,"#f2a83b");
   ctx.strokeStyle=grd; ctx.lineWidth=3; ctx.lineCap="round"; ctx.stroke();
 
-  // Arrowhead triangle
+  // Arrowhead
   const tipX=cx+arrowLen*Math.cos(arrowAngle);
   const tipY=cy+arrowLen*Math.sin(arrowAngle);
-  const perpA=arrowAngle+Math.PI/2;
+  const perp=arrowAngle+Math.PI/2;
+  const hs=Math.round(SIZE*0.035); // half-width of arrowhead
   ctx.beginPath();
-  ctx.moveTo(tipX, tipY);
-  ctx.lineTo(tipX-10*Math.cos(arrowAngle)+4*Math.cos(perpA), tipY-10*Math.sin(arrowAngle)+4*Math.sin(perpA));
-  ctx.lineTo(tipX-10*Math.cos(arrowAngle)-4*Math.cos(perpA), tipY-10*Math.sin(arrowAngle)-4*Math.sin(perpA));
+  ctx.moveTo(tipX,tipY);
+  ctx.lineTo(tipX-hs*2*Math.cos(arrowAngle)+hs*Math.cos(perp), tipY-hs*2*Math.sin(arrowAngle)+hs*Math.sin(perp));
+  ctx.lineTo(tipX-hs*2*Math.cos(arrowAngle)-hs*Math.cos(perp), tipY-hs*2*Math.sin(arrowAngle)-hs*Math.sin(perp));
   ctx.closePath(); ctx.fillStyle="#f2a83b"; ctx.fill();
 
   // Center dot
-  ctx.beginPath(); ctx.arc(cx,cy,4,0,Math.PI*2);
-  ctx.fillStyle=isLight?"rgba(0,0,0,0.3)":"rgba(255,255,255,0.3)"; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx,cy,SIZE*0.04,0,Math.PI*2);
+  ctx.fillStyle=isLight?"rgba(0,0,0,0.25)":"rgba(255,255,255,0.25)"; ctx.fill();
+  // Center inner
+  ctx.beginPath(); ctx.arc(cx,cy,SIZE*0.02,0,Math.PI*2);
+  ctx.fillStyle=isLight?"rgba(0,0,0,0.6)":"rgba(255,255,255,0.6)"; ctx.fill();
 }
 
 // ==================
@@ -622,15 +631,20 @@ function renderCurrent(wx, label) {
   const rainPct=Math.min(100, (precip/5)*100);
   dom.rainBar.style.width=`${rainPct}%`;
 
-  // Wind compass
-  const wspeed=Math.round(c.wind_speed_10m);
-  const wdir=Math.round(c.wind_direction_10m||0);
-  dom.windBig.textContent=wspeed;
-  dom.windDirLabel.textContent=`${degToCompass(wdir)} — ${wdir}°`;
-  dom.windDesc.textContent=windBeaufort(c.wind_speed_10m);
-  drawCompass(wspeed, wdir);
+  // Wind compass + stats
+  const wspeed = Math.round(c.wind_speed_10m);
+  const wdir   = Math.round(c.wind_direction_10m || 0);
+  const wdesc  = windBeaufort(c.wind_speed_10m);
 
-  // Updated ago
+  dom.windBig.textContent      = wspeed;
+  dom.windDirLabel.textContent = `${degToCompass(wdir)} — ${wdir}°`;
+  dom.windDesc.textContent     = wdesc;
+
+  // Beaufort bar: 0 km/h = 0%, ~120 km/h (hurricane) = 100%
+  const beaufortPct = Math.min(100, (c.wind_speed_10m / 120) * 100);
+  if (dom.beaufortBar) dom.beaufortBar.style.left = `${beaufortPct}%`;
+
+  requestAnimationFrame(() => drawCompass(wspeed, wdir));
   state.updatedAt=Date.now();
   dom.updatedAgo.textContent="Updated just now";
   startAgoTimer();

@@ -167,30 +167,42 @@
       <div class="current-main">
         <div class="wx-icon-wrap" id="wx-icon">
           <div class="icon-glow"></div>
-          <div class="skel skel-circle" style="width:80px;height:80px"></div>
+          <div class="skel skel-circle" style="width:96px;height:96px"></div>
         </div>
         <div class="temp-display">
-          <div class="main-temp" id="main-temp"><span class="skel skel-text" style="width:120px;height:3.5rem"></span></div>
-          <div class="weather-desc" id="wx-desc"><span class="skel skel-text" style="width:100px;height:1rem;margin-top:8px"></span></div>
+          <div class="main-temp" id="main-temp"><span class="skel skel-text" style="width:140px;height:4rem"></span></div>
+          <div class="weather-desc" id="wx-desc"><span class="skel skel-text" style="width:110px;height:1rem;margin-top:10px"></span></div>
         </div>
       </div>
       <div class="feels-context" id="feels-context"></div>
       <div class="metric-grid">
         <div class="metric-card">
-          <div class="metric-label">Feels Like</div>
-          <div class="metric-value" id="feels-like"><span class="skel skel-text" style="width:60px;height:1.3rem"></span></div>
+          <div class="metric-label">
+            <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+            Feels Like
+          </div>
+          <div class="metric-value" id="feels-like"><span class="skel skel-text" style="width:60px;height:1.5rem"></span></div>
         </div>
         <div class="metric-card">
-          <div class="metric-label">Humidity</div>
-          <div class="metric-value" id="humidity"><span class="skel skel-text" style="width:50px;height:1.3rem"></span></div>
+          <div class="metric-label">
+            <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            Humidity
+          </div>
+          <div class="metric-value" id="humidity"><span class="skel skel-text" style="width:50px;height:1.5rem"></span></div>
         </div>
         <div class="metric-card">
-          <div class="metric-label">Dew Point</div>
-          <div class="metric-value" id="dew-point"><span class="skel skel-text" style="width:60px;height:1.3rem"></span></div>
+          <div class="metric-label">
+            <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+            Dew Point
+          </div>
+          <div class="metric-value" id="dew-point"><span class="skel skel-text" style="width:60px;height:1.5rem"></span></div>
         </div>
         <div class="metric-card">
-          <div class="metric-label">Precipitation</div>
-          <div class="metric-value" id="precip"><span class="skel skel-text" style="width:55px;height:1.3rem"></span></div>
+          <div class="metric-label">
+            <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+            Precipitation
+          </div>
+          <div class="metric-value" id="precip"><span class="skel skel-text" style="width:55px;height:1.5rem"></span></div>
           <div class="rain-bar-wrap"><div class="rain-bar" id="rain-bar" style="width:0%"></div></div>
         </div>
       </div>
@@ -200,13 +212,49 @@
     <section class="panel sun-panel" aria-label="Wind and temperature trend">
       <div class="wind-compass-row">
         <div class="wind-compass-wrap">
-          <canvas id="compass-canvas" width="130" height="130" aria-label="Wind direction compass"></canvas>
+          <canvas id="compass-canvas" width="280" height="280" aria-label="Wind direction compass"></canvas>
         </div>
         <div class="wind-info">
-          <div class="wind-speed-big" id="wind-speed-big"><span class="skel skel-text" style="width:80px;height:2rem"></span></div>
-          <div class="wind-unit">km / h</div>
-          <div class="wind-dir-label" id="wind-dir-label"><span class="skel skel-text" style="width:70px;height:0.75rem;margin-top:6px"></span></div>
-          <div class="wind-desc" id="wind-desc"></div>
+          <!-- Speed -->
+          <div class="wind-stat-row">
+            <div class="wind-stat-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+            </div>
+            <div>
+              <div class="wind-stat-label">Wind Speed</div>
+              <div class="wind-stat-val"><span id="wind-speed-big" class="wind-speed-big"><span class="skel skel-text" style="width:60px;height:1.6rem"></span></span> <span class="wind-unit-inline">km/h</span></div>
+            </div>
+          </div>
+          <!-- Direction -->
+          <div class="wind-stat-row">
+            <div class="wind-stat-icon" style="background:var(--accent-dim)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+            </div>
+            <div>
+              <div class="wind-stat-label">Direction</div>
+              <div class="wind-stat-val" id="wind-dir-label"><span class="skel skel-text" style="width:70px;height:1rem"></span></div>
+            </div>
+          </div>
+          <!-- Beaufort -->
+          <div class="wind-stat-row">
+            <div class="wind-stat-icon" style="background:rgba(94,201,138,0.12)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M12 2a10 10 0 0 1 10 10"/><path d="M12 6a6 6 0 0 1 6 6"/><path d="M12 10a2 2 0 0 1 2 2"/></svg>
+            </div>
+            <div>
+              <div class="wind-stat-label">Beaufort Scale</div>
+              <div class="wind-stat-val" id="wind-desc"><span class="skel skel-text" style="width:80px;height:1rem"></span></div>
+            </div>
+          </div>
+          <!-- Beaufort bar -->
+          <div class="beaufort-bar-wrap">
+            <div class="beaufort-bar-track">
+              <div class="beaufort-bar-fill" id="beaufort-bar-fill"></div>
+              <div class="beaufort-bar-marker" id="beaufort-bar-marker"></div>
+            </div>
+            <div class="beaufort-bar-labels">
+              <span>Calm</span><span>Storm</span>
+            </div>
+          </div>
         </div>
       </div>
       <div class="trend-title-row">
